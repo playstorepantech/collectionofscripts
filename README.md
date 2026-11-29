@@ -26,6 +26,10 @@ The display refreshes every 500 ms, but share counts and rates update when the m
 
 The viewer was developed against HiveOS Ubuntu 22.04, tmux 3.2a, and the `iniaku_miner` log format. Other miners or log formats may require adjusting the hard-coded log path and parsing expressions in `hive.sh`.
 
+### IniAku mixed-GPU ProgPoW note
+
+On a rig with five Vega GPUs and two RX 5700 XTs, IniAku miner 1.0.4 left both RX 5700 XTs idle during ProgPoW even though all seven devices were selected. Updating to IniAku 1.0.18-beta resolved the observed issue: both RX 5700 XTs loaded and the combined ProgPoW rate reached 129–133 MH/s. The root cause and test evidence are recorded in [RESUME_INIAKU_GPU.md](RESUME_INIAKU_GPU.md). The package download is on the [official IniAku miners page](https://epic.iniaku.my.id/miners).
+
 ### Install and launch
 
 From a clone of this repository on the rig, run:
