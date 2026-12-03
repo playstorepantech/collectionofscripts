@@ -37,3 +37,10 @@ The downloaded official package is saved at `/home/user/iniaku_miner-1.0.18.beta
 ## Update practice
 
 Whenever this task is resumed or another change is made, keep this note current with: the project goal, the problem observed, each correction, test results, and whether a mining process is left running.
+
+## RX 580 follow-up — 2026-12-03
+
+- The rig has nine AMD cards; the RX 580 is PCI `14:00.0` (Hive GPU 6). IniAku 1.0.18-beta's original `devices=0,1,2,3,4,5,6,7,8` selection exposed only OpenCL devices 0–7 to ProgPoW, so it skipped device 8. A previous `devices=all` attempt wedged in `drm_open` with a blocked DMA fence; reboot cleared the uninterruptible miner process.
+- After reboot, OpenCL enumeration found two AMD platforms. Platform 0 exposes eight Vega/Navi devices (`gfx900`/`gfx1010`); platform 1 exposes one `Ellesmere` device, the RX 580. This explains why the default platform did not include Polaris.
+- With the original flight sheet stopped, a temporary test config selected `opencl-platform: 1` and `devices: all`. IniAku found one GPU, Epic-Miner reported `OpenCL platform 1 ... [0] Ellesmere`, and RX 580 passed the ProgPoW period self-test at about **9.36 MH/s**. The test was brief; no accepted share was observed.
+- The test was stopped and the original flight sheet was restarted. It is running with the original platform 0 setup; ProgPoW still uses only devices 0–7, so the RX 580 is **not yet included in regular ProgPoW mining**. Selecting platform 1 for the whole existing flight sheet would limit that instance to the RX 580. A configuration that runs all nine cards together (likely separate platform-specific mining instances) remains unresolved.
