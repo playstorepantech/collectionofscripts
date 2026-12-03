@@ -38,6 +38,15 @@ The downloaded official package is saved at `/home/user/iniaku_miner-1.0.18.beta
 
 Whenever this task is resumed or another change is made, keep this note current with: the project goal, the problem observed, each correction, test results, and whether a mining process is left running.
 
+## RX 580 multi-platform fix — 2026-12-03
+
+- The RX 580 is PCI `14:00.0` and appears as `Ellesmere` on OpenCL platform 1. Platform 0 contains the other eight Vega/Navi cards (`gfx900`/`gfx1010`). Epic ProgPoW selects one OpenCL platform per process, which is why the original single instance omitted the RX 580. `devices=all` alone does not combine platforms.
+- Updated the installed HiveOS `h-run.sh` to launch two IniAku 1.0.18 schedulers from the same flight-sheet settings: platform 0 with all eight Vega/Navi cards, and a platform 1 sidecar for the RX 580. Both schedulers run the Epic ProgPoW engine and the configured Quantus fallback, switching Quantus off during ProgPoW turns. The RX 580 worker has a `-rx580` suffix, and its scheduler uses API port 60063 so the two Quantus controllers do not conflict. `h-stats.sh` combines the two stats files into nine HiveOS GPU rows.
+- The RX 580 sidecar binary is built from the upstream IniAku 1.0.18 source with its Quantus API port changed from 60062 to 60063. Rebuild instructions and the installed wrapper scripts are tracked under `hiveos/` in this repository.
+- Verification on the original flight sheet: platform 0 discovered eight GPUs, all eight ProgPoW self-tests passed, and it reached about **122–126 MH/s** with accepted Epic shares. Platform 1 identified `[0] Ellesmere`, passed the RX 580 ProgPoW self-test at about **9.36 MH/s**, and received **4/4 accepted Epic shares** in the test run.
+- Quantus initialized on all eight platform 0 GPUs and accepted a share. The RX 580 Quantus engine initialized on `Ellesmere`, assigned its worker, received pool jobs, hashed at up to about **21 MH/s**, resumed during non-ProgPoW turns, and paused during ProgPoW turns. No accepted Quantus share from the RX 580 was observed during this short verification window.
+- Tested `/hive/bin/miner stop`: both scheduler processes and all Epic/Quantus children exited. Restarted the original flight sheet after testing; it is currently running both platform schedulers. The local wrapper edits may need reinstalling after a custom miner package update.
+
 ## RX 580 follow-up — 2026-12-03
 
 - The rig has nine AMD cards; the RX 580 is PCI `14:00.0` (Hive GPU 6). IniAku 1.0.18-beta's original `devices=0,1,2,3,4,5,6,7,8` selection exposed only OpenCL devices 0–7 to ProgPoW, so it skipped device 8. A previous `devices=all` attempt wedged in `drm_open` with a blocked DMA fence; reboot cleared the uninterruptible miner process.
